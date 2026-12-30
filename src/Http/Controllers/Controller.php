@@ -7,9 +7,11 @@ namespace SaddlePHP\Http\Controllers;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use SaddlePHP\Fields\BelongsTo;
 use SaddlePHP\Forms\Form;
 use SaddlePHP\RelationManager;
 use SaddlePHP\Resource;
@@ -181,20 +183,23 @@ abstract class Controller
 
     /**
      * Build the frontend payload for one relation manager: columns, the blank
-     * create form, the create permission, and the first page of parent-scoped
-     * rows. Shared by the view page and the relation list endpoint.
+     * create form, the create permission, and one page of parent-scoped rows. Shared by the view page and the relation list endpoint.
      *
      * @param  class-string<RelationManager>  $manager
      * @return array<string, mixed>
      */
-    protected function relationPayload(string $manager, Model $parent): array
+    protected function relationPayload(string $manager, Model $parent, int $page = 1): array
     {
         $table = $manager::makeTable();
         $relation = $manager::relationFor($parent);
 
+        // Pages are only disjoint under a total order. Respect one the
+        // relationship declares and add the key as the tiebreaker.
+        $relation->orderBy($relation->getRelated()->getQualifiedKeyName());
+
         $rows = $relation
             ->with($this->relationColumnRoots($table, $relation->getRelated()))
-            ->paginate((int) config('saddle.per_page', 25))
+            ->paginate((int) config('saddle.per_page', 25), page: $page)
             ->through(fn (Model $record) => [
                 'id' => $record->getKey(),
                 'title' => $manager::recordTitle($record),
@@ -208,6 +213,7 @@ abstract class Controller
         return [
             'key' => $manager::uriKey(),
             'label' => $manager::label(),
+            'singularLabel' => $manager::singularLabel(),
             'columns' => $table->toInertia(),
             'createForm' => $manager::makeForm($parent)->toInertia(),
             'canCreate' => $manager::allows($parent, 'create'),
@@ -233,7 +239,31 @@ abstract class Controller
      */
     protected function validateAndFill(Request $request, Form $form, Model $model): void
     {
-        $form->fill($model, $request->validate($form->rules()));
+        $form->fill($model, $request->validate($form->rules($model)));
+    }
+
+    /**
+     * Answer an async relation picker for one field of a form. Shared by the
+     * resource and relation manager options endpoints; the caller authorizes
+     * access to the form itself.
+     */
+    protected function optionsResponse(Request $request, Form $form, string $field): JsonResponse
+    {
+        $match = collect($form->visibleFields())
+            ->whereInstanceOf(BelongsTo::class)
+            ->first(fn (BelongsTo $formField) => $formField->name() === $field);
+
+        abort_if($match === null, 404);
+
+        // The rows returned here belong to the *related* resource, so that is
+        // what has to authorize them. Authorizing only the owning resource meant
+        // anyone who could create a Comment could enumerate every User, one
+        // search prefix at a time.
+        abort_unless($match->optionsVisible(), 403);
+
+        return response()->json([
+            'options' => $match->searchOptions(trim((string) $request->query('search', ''))),
+        ]);
     }
 
     /**
@@ -248,6 +278,22 @@ abstract class Controller
 
         if ($resource::$tenant !== null && $tenant !== null) {
             $record->{$resource::$tenant}()->associate($tenant);
+        }
+    }
+
+    /**
+     * Stamp the current tenant onto a record written through a relation manager.
+     * Runs after the form is filled, so a submitted tenant key is overwritten
+     * exactly as it is on the resource's own store and update.
+     *
+     * @param  class-string<RelationManager>  $manager
+     */
+    protected function stampRelatedTenant(string $manager, Model $parent, Model $related): void
+    {
+        $resource = $manager::relatedResource($parent);
+
+        if ($resource !== null) {
+            $this->stampTenant($resource, $related);
         }
     }
 

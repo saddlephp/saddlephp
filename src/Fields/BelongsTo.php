@@ -61,6 +61,9 @@ class BelongsTo extends Field
     /**
      * Hook to scope the related options query (tenancy, visibility). Runs after
      * the base ordering and limit, so added orderBy calls become secondary sorts.
+     *
+     * The scope is enforced on write too: a submitted key the hook filters out
+     * fails validation, unless it is the key already saved on the record.
      */
     public function modifyOptionsQuery(Closure $callback): static
     {
@@ -157,7 +160,54 @@ class BelongsTo extends Field
             $rule->where($foreignKey, $tenantKey);
         }
 
-        return [$rule];
+        return $this->modifyOptionsQuery === null ? [$rule] : [$rule, $this->inScopeRule()];
+    }
+
+    /** The foreign key already saved on the record being edited, if any. */
+    protected mixed $savedKey = null;
+
+    /** @internal Called by Form::rules() before the rules are built. */
+    public function keeping(?Model $record): static
+    {
+        $this->savedKey = $record?->exists ? $record->getOriginal($this->name) : null;
+
+        return $this;
+    }
+
+    /**
+     * Reject a key that modifyOptionsQuery would never have offered. Without
+     * this the hook only decided what the picker displayed, and a crafted
+     * request could attach any row that merely exists.
+     */
+    protected function inScopeRule(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail): void {
+            if ($this->savedKey !== null && is_scalar($value) && (string) $value === (string) $this->savedKey) {
+                return;
+            }
+
+            if (! is_scalar($value) || ! $this->offers($value)) {
+                $fail('validation.exists')->translate();
+            }
+        };
+    }
+
+    /**
+     * Whether the scoped options contain a key, ignoring the display limit.
+     *
+     * Compares keys on the result instead of trusting exists(): a hook with an
+     * ungrouped orWhere() would otherwise match on some other row.
+     */
+    protected function offers(string|int|float|bool $key): bool
+    {
+        $query = $this->relatedModel::query();
+
+        $this->scopeToTenant($query);
+
+        $query = ($this->modifyOptionsQuery)($query) ?? $query;
+
+        return $query->whereKey($key)->get()
+            ->contains(fn (Model $record) => (string) $record->getKey() === (string) $key);
     }
 
     protected function meta(): array

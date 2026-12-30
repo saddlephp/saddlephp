@@ -1,5 +1,8 @@
 <script setup>
 import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 const props = defineProps({ field: Object });
 
@@ -43,7 +46,7 @@ function clear() {
     <div class="w-full max-w-lg space-y-2">
         <div v-if="storedName && !picked" class="flex items-center justify-between rounded-lg border border-line-2 bg-surface px-3 py-2 text-sm">
             <span class="truncate text-ink-2">{{ storedName }}</span>
-            <button type="button" class="ml-3 shrink-0 text-xs text-accent" @click="clear">Clear</button>
+            <button type="button" class="ml-3 shrink-0 text-xs text-accent" @click="clear">{{ t('fields.clear') }}</button>
         </div>
 
         <input
@@ -54,6 +57,6 @@ function clear() {
             @change="onChange"
         />
 
-        <p v-if="picked" class="text-xs text-ink-3">Selected {{ picked }}</p>
+        <p v-if="picked" class="text-xs text-ink-3">{{ t('fields.picked', { name: picked }) }}</p>
     </div>
 </template>

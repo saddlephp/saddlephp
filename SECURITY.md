@@ -6,8 +6,8 @@ The Saddle team actively maintains and provides security updates for the followi
 
 | Version | Supported |
 | ------- | --------- |
-| < 1.0   | ✅         |
-| >= 1.0  | ✅         |
+| 1.x     | ✅         |
+| < 1.0   | ❌         |
 
 As Saddle is currently under active development, security fixes are generally released against the latest available version.
 

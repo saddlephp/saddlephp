@@ -169,6 +169,8 @@ Set `titleAttribute('name')` explicitly if the related model has no registered r
 
 **Scoping options.** `modifyOptionsQuery(fn ($query) => ...)` scopes the option list for tenancy or visibility. It applies to both the static list and async search results. A record's saved foreign key always renders its label even when the related row falls outside `modifyOptionsQuery`'s scope -- but **not** outside the tenant: a foreign key pointing at another tenant's row renders no label at all.
 
+The scope is enforced on save as well as in the picker. A submitted key that `modifyOptionsQuery` filters out fails validation, so a crafted request cannot attach a row the form would never offer. `limit()` only caps what is displayed: an in-scope key past the limit is accepted. Editing a record whose saved key has since left the scope still works as long as the key is unchanged.
+
 **Authorization.** The option list is gated on the **related** resource's
 `viewAny` policy, not the resource being edited. The rows returned belong to the
 related resource, and the endpoint accepts a search term, so an ungated picker

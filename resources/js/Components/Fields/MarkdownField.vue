@@ -1,5 +1,8 @@
 <script setup>
 import { nextTick, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 defineProps({ field: Object });
 const model = defineModel();
@@ -63,10 +66,10 @@ function link() {
 }
 
 const buttons = [
-    { key: 'bold', label: 'B', aria: 'Bold', run: () => apply({ wrap: '**', placeholder: 'bold text' }), classes: 'font-bold' },
-    { key: 'italic', label: 'I', aria: 'Italic', run: () => apply({ wrap: '_', placeholder: 'italic text' }), classes: 'italic' },
-    { key: 'link', label: '\u{1F517}', aria: 'Link', run: link, classes: '' },
-    { key: 'list', label: '•', aria: 'Bulleted list', run: () => apply({ prefix: '- ', placeholder: 'list item' }), classes: '' },
+    { key: 'bold', label: 'B', aria: t('markdown.bold'), run: () => apply({ wrap: '**', placeholder: 'bold text' }), classes: 'font-bold' },
+    { key: 'italic', label: 'I', aria: t('markdown.italic'), run: () => apply({ wrap: '_', placeholder: 'italic text' }), classes: 'italic' },
+    { key: 'link', label: '\u{1F517}', aria: t('markdown.link'), run: link, classes: '' },
+    { key: 'list', label: '•', aria: t('markdown.list'), run: () => apply({ prefix: '- ', placeholder: 'list item' }), classes: '' },
 ];
 </script>
 

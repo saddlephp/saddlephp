@@ -18,6 +18,6 @@ class RelationIndexController extends Controller
         $manager = $this->resolveRelationManager($resource, $relation);
         abort_unless($manager::allows($parent, 'viewAny'), 403);
 
-        return response()->json($this->relationPayload($manager, $parent));
+        return response()->json($this->relationPayload($manager, $parent, max(1, $request->integer('page', 1))));
     }
 }

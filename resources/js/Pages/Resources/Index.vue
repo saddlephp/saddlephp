@@ -2,6 +2,7 @@
 import { ref, computed, watch, onUnmounted } from 'vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import PanelLayout from '../../Components/PanelLayout.vue';
+import CellValue from '../../Components/CellValue.vue';
 import ConfirmDialog from '../../Components/ConfirmDialog.vue';
 import { useI18n } from 'vue-i18n';
 
@@ -76,16 +77,6 @@ function forceDelete() {
 
 function paginatorLabel(raw) {
     return raw.replace(/&laquo;\s*/g, '‹ ').replace(/\s*&raquo;/g, ' ›');
-}
-
-const badgeStyles = {
-    accent: 'bg-accent/10 text-accent',
-    ink: 'bg-ink text-bg',
-    muted: 'bg-surface-2 text-ink-2',
-};
-
-function badgeClass(column, value) {
-    return badgeStyles[column.colors?.[value]] ?? badgeStyles.muted;
 }
 
 const actionTextStyles = {
@@ -187,7 +178,7 @@ function confirmAction() {
         <input
             v-model="search"
             type="search"
-            placeholder="Search&#x2026;"
+            :placeholder="t('index.search')"
             class="mt-5 w-full max-w-xs rounded-lg border border-line-2 bg-bg px-3 py-2 text-sm"
         />
 
@@ -199,10 +190,10 @@ function confirmAction() {
                     class="rounded-lg border border-line-2 bg-bg px-2 py-1.5 text-sm text-ink"
                     @change="setFilter(filter.name, $event.target.value)"
                 >
-                    <option value="">All</option>
+                    <option value="">{{ t('filters.all') }}</option>
                     <template v-if="filter.type === 'boolean'">
-                        <option value="1">Yes</option>
-                        <option value="0">No</option>
+                        <option value="1">{{ t('booleans.yes') }}</option>
+                        <option value="0">{{ t('booleans.no') }}</option>
                     </template>
                     <template v-else>
                         <option v-for="option in filter.options" :key="option.value" :value="option.value">{{ option.label }}</option>
@@ -215,7 +206,7 @@ function confirmAction() {
             v-if="bulkActions.length && selected.length"
             class="mt-3 flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface px-4 py-2.5 text-sm"
         >
-            <span class="text-ink-2">{{ selected.length }} selected</span>
+            <span class="text-ink-2">{{ t('bulk.selected', { count: selected.length }) }}</span>
             <button
                 v-for="action in bulkActions"
                 :key="action.name"
@@ -223,7 +214,7 @@ function confirmAction() {
                 :class="['font-medium', actionClass(action)]"
                 @click="runBulkAction(action)"
             >{{ action.label }}</button>
-            <button type="button" class="text-ink-3 hover:text-ink-2" @click="clearSelection">Clear</button>
+            <button type="button" class="text-ink-3 hover:text-ink-2" @click="clearSelection">{{ t('bulk.clear') }}</button>
         </div>
 
         <div class="mt-4 overflow-hidden rounded-xl border border-line bg-bg">
@@ -234,7 +225,7 @@ function confirmAction() {
                             <th v-if="bulkActions.length" class="w-10 px-4 py-3">
                                 <input
                                     type="checkbox"
-                                    aria-label="Select all"
+                                    :aria-label="t('bulk.select_all')"
                                     :checked="allOnPageSelected"
                                     @change="toggleAllOnPage"
                                 />
@@ -259,34 +250,13 @@ function confirmAction() {
                             <td v-if="bulkActions.length" class="w-10 px-4 py-3">
                                 <input
                                     type="checkbox"
-                                    :aria-label="`Select ${row.title}`"
+                                    :aria-label="t('bulk.select_row', { title: row.title })"
                                     :checked="selected.includes(row.id)"
                                     @change="toggleRow(row.id)"
                                 />
                             </td>
                             <td v-for="column in columns" :key="column.name" class="px-4 py-3">
-                                <span
-                                    v-if="column.type === 'badge' && row.cells[column.name] != null"
-                                    :class="['inline-flex rounded-full px-2 py-0.5 text-[0.72rem] font-medium', badgeClass(column, row.cells[column.name])]"
-                                >{{ row.cells[column.name] }}</span>
-                                <svg
-                                    v-else-if="column.type === 'boolean' && row.cells[column.name]"
-                                    role="img" :aria-label="t('booleans.yes')"
-                                    viewBox="0 0 24 24" class="h-4 w-4 text-accent" fill="none" stroke="currentColor" stroke-width="2.4"
-                                ><path d="m20 6-11 11-5-5" /></svg>
-                                <svg
-                                    v-else-if="column.type === 'boolean' && row.cells[column.name] != null"
-                                    role="img" :aria-label="t('booleans.no')"
-                                    viewBox="0 0 24 24" class="h-4 w-4 text-ink-3" fill="none" stroke="currentColor" stroke-width="2.4"
-                                ><path d="M18 6 6 18M6 6l12 12" /></svg>
-                                <span v-else-if="column.type === 'boolean'" :aria-label="t('booleans.unknown')" class="text-ink-3">&mdash;</span>
-                                <component
-                                    v-else-if="column.type === 'custom'"
-                                    :is="column.tag"
-                                    :value.prop="row.cells[column.name]"
-                                    :column.prop="column"
-                                />
-                                <template v-else>{{ row.cells[column.name] }}</template>
+                                <CellValue :column="column" :value="row.cells[column.name]" />
                             </td>
                             <td class="whitespace-nowrap px-4 py-3 text-right text-xs">
                                 <template v-if="!row.trashed">
@@ -317,7 +287,7 @@ function confirmAction() {
                 v-if="rows.last_page > 1"
                 class="flex items-center justify-between border-t border-line bg-surface px-4 py-2.5 text-xs text-ink-3"
             >
-                <span>{{ rows.from }}&#x2013;{{ rows.to }} of {{ rows.total }}</span>
+                <span>{{ rows.from }}&#x2013;{{ rows.to }} / {{ rows.total }}</span>
                 <div class="flex gap-1">
                     <Link
                         v-for="link in rows.links"
@@ -336,16 +306,15 @@ function confirmAction() {
         <ConfirmDialog
             v-if="forceDeleting"
             :title="t('confirm.force_delete', { title: forceDeleting.title })"
-            message="This cannot be undone."
-            confirm-label="Delete permanently"
+            :confirm-label="t('rows.force_delete')"
             @confirm="forceDelete"
             @cancel="forceDeleting = null"
         />
         <ConfirmDialog
             v-if="confirming"
             :title="confirming.title"
-            message="Confirm this action, partner."
-            confirm-label="Confirm"
+            :message="t('confirm.default')"
+            :confirm-label="t('confirm.label')"
             @confirm="confirmAction"
             @cancel="confirming = null"
         />

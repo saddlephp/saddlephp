@@ -20,6 +20,7 @@ class RelationStoreController extends Controller
 
         $related = $manager::newRelatedFor($parent); // foreign key already set
         $this->validateAndFill($request, $manager::makeForm($parent), $related);
+        $this->stampRelatedTenant($manager, $parent, $related);
         $related->save();
 
         return back()->with('success', __('saddle::panel.flash.created', ['resource' => $manager::singularLabel()]));

@@ -8,6 +8,7 @@ return [
         'create' => 'Yeni {resource}',
         'back' => 'Geri',
         'edit' => 'Düzenle',
+        'edit_record' => '{title} düzenle',
         'export' => 'Dışa aktar',
         'import' => 'İçe aktar',
     ],
@@ -31,11 +32,55 @@ return [
         'delete' => '{title} silinsin mi?',
         'force_delete' => '{title} kalıcı olarak silinsin mi?',
         'default' => 'Emin misiniz?',
+        'irreversible' => 'Bu işlem geri alınamaz.',
+        'label' => 'Onayla',
     ],
     'notifications' => [
         'title' => 'Bildirimler',
         'mark_all' => 'Tümünü okundu işaretle',
         'empty' => 'Her şey sakin.',
+    ],
+    'pagination' => [
+        'previous' => 'Önceki sayfa',
+        'next' => 'Sonraki sayfa',
+    ],
+    'filters' => [
+        'all' => 'Tümü',
+    ],
+    'bulk' => [
+        'selected' => '{count} seçildi',
+        'select_all' => 'Tümünü seç',
+        'select_row' => '{title} seç',
+        'clear' => 'Temizle',
+    ],
+    'fields' => [
+        'clear' => 'Temizle',
+        'no_matches' => 'Eşleşme yok',
+        'picked' => 'Seçilen: {name}',
+    ],
+    'markdown' => [
+        'bold' => 'Kalın',
+        'italic' => 'İtalik',
+        'link' => 'Bağlantı',
+        'list' => 'Madde işaretli liste',
+    ],
+    'import' => [
+        'hint' => 'CSV başlıkları alan adlarıyla eşleşmelidir: {fields}.',
+    ],
+    'theme' => [
+        'light' => 'Açık',
+        'dark' => 'Koyu',
+        'system' => 'Sistem',
+    ],
+    'tenancy' => [
+        'new' => 'Yeni çalışma alanı',
+        'switch' => 'Çalışma alanı değiştir',
+    ],
+    'dialog' => [
+        'close' => 'Kapat',
+    ],
+    'errors' => [
+        'load' => 'Yüklenemedi. Lütfen tekrar deneyin.',
     ],
 
     // Backend keys (rendered by Laravel __()) use :colon interpolation.

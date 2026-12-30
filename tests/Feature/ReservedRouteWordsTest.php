@@ -41,8 +41,8 @@ it('constrains every {record} route so reserved words cannot match', function ()
     $recordRoutes = collect(Route::getRoutes()->getRoutes())
         ->filter(fn ($route) => in_array('record', $route->parameterNames(), true));
 
-    // Resource: view, edit, update, destroy, restore, force-delete. Relations: index, store, edit, update, destroy.
-    expect($recordRoutes)->toHaveCount(11);
+    // Resource: view, edit, update, destroy, restore, force-delete. Relations: index, store, options, edit, update, destroy.
+    expect($recordRoutes)->toHaveCount(12);
 
     $recordRoutes->each(function ($route): void {
         // toSymfonyRoute() is where the requirement is handed over and
