@@ -233,7 +233,7 @@ abstract class Controller
      */
     protected function validateAndFill(Request $request, Form $form, Model $model): void
     {
-        $form->fill($model, $request->validate($form->rules()));
+        $form->fill($model, $request->validate($form->rules($model)));
     }
 
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace SaddlePHP\Forms;
 
 use Illuminate\Database\Eloquent\Model;
+use SaddlePHP\Fields\BelongsTo;
 use SaddlePHP\Fields\Field;
 use SaddlePHP\Forms\Layout\Layout;
 
@@ -114,12 +115,25 @@ class Form
         $this->prepared = true;
     }
 
-    /** @return array<string, array<int, mixed>> */
-    public function rules(): array
+    /**
+     * Pass the record being written so a relation field can accept the key that
+     * is already saved on it, even if that key has since left the field's scope.
+     *
+     * @return array<string, array<int, mixed>>
+     */
+    public function rules(?Model $record = null): array
     {
-        return collect($this->visibleFields())
-            ->mapWithKeys(fn (Field $field) => [$field->name() => $field->getRules()])
-            ->all();
+        $rules = [];
+
+        foreach ($this->visibleFields() as $field) {
+            if ($field instanceof BelongsTo) {
+                $field->keeping($record);
+            }
+
+            $rules[$field->name()] = $field->getRules();
+        }
+
+        return $rules;
     }
 
     /** @param array<string, mixed> $validated */
