@@ -73,4 +73,4 @@ Every read and write flows through `$parent->{relationship}()`. New records are 
 
 ### Scope (v0.9)
 
-Relation managers cover `HasMany` relationships and render on the view page. Create and edit happen in a slide-over modal; delete asks for confirmation. The table shows the first page of related records; paging through additional pages of related rows lands in a later release.
+Relation managers cover `HasMany` relationships and render on the view page. Create and edit happen in a slide-over modal; delete asks for confirmation. The table pages through related records `saddle.per_page` at a time, in the order the relationship declares and then by key. A searchable `BelongsTo` works in a relation manager's form just as it does on a resource.

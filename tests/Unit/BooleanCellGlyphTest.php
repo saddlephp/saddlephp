@@ -24,14 +24,14 @@ function booleanCellSource(string $path): string
 }
 
 it('renders false as a cross rather than the null em dash', function () {
-    $index = booleanCellSource('Pages/Resources/Index.vue');
+    $index = booleanCellSource('Components/CellValue.vue');
 
-    expect($index)->toContain("v-else-if=\"column.type === 'boolean' && row.cells[column.name] != null\"")
+    expect($index)->toContain("v-else-if=\"column.type === 'boolean' && value != null\"")
         ->and($index)->toContain('<path d="M18 6 6 18M6 6l12 12" />');
 });
 
 it('keeps the em dash for a boolean cell with no value', function () {
-    expect(booleanCellSource('Pages/Resources/Index.vue'))
+    expect(booleanCellSource('Components/CellValue.vue'))
         ->toContain("<span v-else-if=\"column.type === 'boolean'\" :aria-label=\"t('booleans.unknown')\" class=\"text-ink-3\">&mdash;</span>");
 });
 
@@ -45,7 +45,7 @@ it('applies the same distinction on the read-only view page', function () {
 });
 
 it('labels every boolean cell state through the translation catalogue', function () {
-    $index = booleanCellSource('Pages/Resources/Index.vue');
+    $index = booleanCellSource('Components/CellValue.vue');
     $display = booleanCellSource('Components/DisplayEntry.vue');
 
     foreach (['yes', 'no', 'unknown'] as $state) {
@@ -59,4 +59,10 @@ it('labels every boolean cell state through the translation catalogue', function
         ->and($index)->not->toContain('aria-label="No"')
         ->and($display)->not->toContain('aria-label="Yes"')
         ->and($display)->not->toContain('aria-label="No"');
+});
+
+it('renders index and relation cells through the same component', function () {
+    foreach (['Pages/Resources/Index.vue', 'Components/RelationManagerTable.vue'] as $table) {
+        expect(booleanCellSource($table))->toContain('<CellValue');
+    }
 });

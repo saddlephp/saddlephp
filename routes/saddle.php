@@ -8,6 +8,7 @@ use SaddlePHP\Http\Controllers\NotificationReadController;
 use SaddlePHP\Http\Controllers\RelationDestroyController;
 use SaddlePHP\Http\Controllers\RelationEditController;
 use SaddlePHP\Http\Controllers\RelationIndexController;
+use SaddlePHP\Http\Controllers\RelationOptionsController;
 use SaddlePHP\Http\Controllers\RelationStoreController;
 use SaddlePHP\Http\Controllers\RelationUpdateController;
 use SaddlePHP\Http\Controllers\ResourceActionController;
@@ -66,6 +67,7 @@ Route::delete('/resources/{resourceKey}/{record}/force', ResourceForceDeleteCont
 // Relation managers: nested under a parent record, scoped through its HasMany.
 Route::get('/resources/{resourceKey}/{record}/relations/{relation}', RelationIndexController::class)->name('resources.relations.index')->where('record', $recordKey);
 Route::post('/resources/{resourceKey}/{record}/relations/{relation}', RelationStoreController::class)->name('resources.relations.store')->where('record', $recordKey);
+Route::get('/resources/{resourceKey}/{record}/relations/{relation}/options/{field}', RelationOptionsController::class)->name('resources.relations.options')->where('record', $recordKey);
 Route::get('/resources/{resourceKey}/{record}/relations/{relation}/{related}/edit', RelationEditController::class)->name('resources.relations.edit')->where('record', $recordKey);
 Route::put('/resources/{resourceKey}/{record}/relations/{relation}/{related}', RelationUpdateController::class)->name('resources.relations.update')->where('record', $recordKey);
 Route::delete('/resources/{resourceKey}/{record}/relations/{relation}/{related}', RelationDestroyController::class)->name('resources.relations.destroy')->where('record', $recordKey);
