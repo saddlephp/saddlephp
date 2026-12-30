@@ -252,6 +252,22 @@ abstract class Controller
     }
 
     /**
+     * Stamp the current tenant onto a record written through a relation manager.
+     * Runs after the form is filled, so a submitted tenant key is overwritten
+     * exactly as it is on the resource's own store and update.
+     *
+     * @param  class-string<RelationManager>  $manager
+     */
+    protected function stampRelatedTenant(string $manager, Model $parent, Model $related): void
+    {
+        $resource = $manager::relatedResource($parent);
+
+        if ($resource !== null) {
+            $this->stampTenant($resource, $related);
+        }
+    }
+
+    /**
      * The absolute URL of a resource's index (tenant prefix included).
      *
      * @param  class-string<\SaddlePHP\Resource>  $resource

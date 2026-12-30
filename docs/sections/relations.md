@@ -69,7 +69,7 @@ Each relation manager authorizes against the **related model's** policy, not the
 
 ### Scoping guarantees
 
-Every read and write flows through `$parent->{relationship}()`. New records are created through the relationship, so the foreign key is stamped by the framework and can never be smuggled in through the payload. Resolving a related record for edit, update, or delete is constrained to the parent, so an ID belonging to a different parent returns 404 before any handler runs. When the parent resource is tenant-scoped, the parent itself resolves through the tenant query, so its children are isolated per tenant automatically.
+Every read and write flows through `$parent->{relationship}()`. New records are created through the relationship, so the foreign key is stamped by the framework and can never be smuggled in through the payload. Resolving a related record for edit, update, or delete is constrained to the parent, so an ID belonging to a different parent returns 404 before any handler runs. With tenancy on, related records are also confined to the current tenant whenever the related model has a registered resource that declares `$tenant`. This holds even when the parent is shared between tenants, and new records are stamped with the current tenant. A related model with no tenant-scoped resource is limited only by its parent.
 
 ### Scope (v0.9)
 

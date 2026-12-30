@@ -20,6 +20,7 @@ class RelationUpdateController extends Controller
         abort_unless($manager::allows($parent, 'update', $model), 403);
 
         $this->validateAndFill($request, $manager::makeForm($parent), $model);
+        $this->stampRelatedTenant($manager, $parent, $model);
         $model->save();
 
         return back()->with('success', __('saddle::panel.flash.updated', ['resource' => $manager::singularLabel()]));

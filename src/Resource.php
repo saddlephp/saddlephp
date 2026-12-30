@@ -79,14 +79,23 @@ abstract class Resource
     {
         $query = static::$model::query()->with(static::$with);
 
+        static::scopeToTenant($query);
+
+        return $query;
+    }
+
+    /**
+     * Confine a query on this resource's model to the bound tenant. A no-op when
+     * tenancy is inactive or the resource is shared/global by design.
+     */
+    public static function scopeToTenant(Builder $query): void
+    {
         $tenant = app(Saddle::class)->tenant();
 
         if (static::$tenant !== null && $tenant !== null) {
             static::assertTenantRelation();
             $query->whereBelongsTo($tenant, static::$tenant);
         }
-
-        return $query;
     }
 
     /**

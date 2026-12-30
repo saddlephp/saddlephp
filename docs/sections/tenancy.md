@@ -49,6 +49,7 @@ Every data path applies the tenant scope server-side:
 - **Search and filters** apply on top of the same scoped base query, so search results and filter options never leak cross-tenant rows.
 - **Record lookups** for edit, update, and destroy all resolve through the scoped query. A cross-tenant ID returns 404 before any policy runs.
 - **Stores** stamp the current tenant on new records after filling form values. Any tenant foreign key submitted by the client is overwritten, so the scope cannot be bypassed by crafting the request payload.
+- **Relation managers** scope related records to the current tenant when the related model's registered resource declares `$tenant`, even if the parent record is shared between tenants. Records created or updated through a relation manager are stamped with the current tenant, as they are on the resource itself.
 - **Relation option lists** apply the same `whereBelongsTo` scope automatically when the related model's registered resource declares `$tenant`. The `modifyOptionsQuery` hook composes on top of this built-in scope.
 
 ### Tenant switcher

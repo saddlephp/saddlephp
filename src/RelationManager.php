@@ -16,8 +16,8 @@ use SaddlePHP\Tables\Table;
 /**
  * A HasMany relation manager: a Resource-shaped definition (table + form) bound
  * to a parent record's relationship. Every read and write flows through
- * relationFor($parent), so related records are inherently scoped to the parent
- * and cross-parent (and so cross-tenant) access is impossible.
+ * relationFor($parent), which confines related records to the parent and, when
+ * the related model's own resource is tenant-scoped, to the current tenant.
  */
 abstract class RelationManager
 {
@@ -31,7 +31,12 @@ abstract class RelationManager
 
     abstract public static function form(Form $form): Form;
 
-    /** The HasMany relation for a parent, validated. */
+    /**
+     * The HasMany relation for a parent, validated and tenant-scoped.
+     *
+     * The parent alone is not enough to isolate tenants: a shared parent (one
+     * whose resource declares no $tenant) has children from every tenant.
+     */
     public static function relationFor(Model $parent): HasMany
     {
         if (! method_exists($parent, static::$relationship)) {
@@ -50,7 +55,29 @@ abstract class RelationManager
             ));
         }
 
+        $resource = static::resourceFor($relation->getRelated());
+
+        if ($resource !== null) {
+            $resource::scopeToTenant($relation->getQuery());
+        }
+
         return $relation;
+    }
+
+    /**
+     * The registered resource that owns the related model, if there is one.
+     *
+     * @return class-string<\SaddlePHP\Resource>|null
+     */
+    public static function relatedResource(Model $parent): ?string
+    {
+        return static::resourceFor(static::relationFor($parent)->getRelated());
+    }
+
+    /** @return class-string<\SaddlePHP\Resource>|null */
+    private static function resourceFor(Model $related): ?string
+    {
+        return app(Saddle::class)->resourceForModel($related::class);
     }
 
     /** @return class-string<Model> */
