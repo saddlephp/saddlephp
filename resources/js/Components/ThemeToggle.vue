@@ -1,11 +1,14 @@
 <script setup>
+import { useI18n } from 'vue-i18n';
 import { useTheme } from '../support/useTheme';
+
+const { t } = useI18n();
 
 const { mode, setMode } = useTheme();
 const options = [
-    { value: 'light', label: 'Light' },
-    { value: 'dark', label: 'Dark' },
-    { value: 'system', label: 'System' },
+    { value: 'light', label: t('theme.light') },
+    { value: 'dark', label: t('theme.dark') },
+    { value: 'system', label: t('theme.system') },
 ];
 </script>
 

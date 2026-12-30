@@ -46,10 +46,10 @@ function save() {
 </script>
 
 <template>
-    <Head :title="'New ' + resource.singularLabel" />
+    <Head :title="t('actions.create', { resource: resource.singularLabel })" />
 
     <PanelLayout>
-        <h1 class="text-2xl font-semibold tracking-tight">New {{ resource.singularLabel.toLowerCase() }}</h1>
+        <h1 class="text-2xl font-semibold tracking-tight">{{ t('actions.create', { resource: resource.singularLabel.toLowerCase() }) }}</h1>
         <form class="mt-6 max-w-2xl" @submit.prevent="save">
             <FormRenderer :fields="fields" :form="form" />
             <div class="mt-6 flex gap-3">

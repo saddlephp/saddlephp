@@ -1,10 +1,12 @@
 <script setup>
 import { computed } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
+import { useI18n } from 'vue-i18n';
 import GlobalSearch from './GlobalSearch.vue';
 import NotificationBell from './NotificationBell.vue';
 import ThemeToggle from './ThemeToggle.vue';
 
+const { t } = useI18n();
 const page = usePage();
 const saddle = computed(() => page.props.saddle);
 const base = computed(() => `/${saddle.value.path}`);
@@ -34,18 +36,18 @@ function switchTenant(event) {
             <div v-if="saddle.tenants?.length > 1" class="border-b border-line px-3 py-2">
                 <select
                     :value="saddle.tenant.key"
-                    aria-label="Switch tenant"
+                    :aria-label="t('tenancy.switch')"
                     class="w-full rounded-lg border border-line-2 bg-bg px-3 py-1.5 text-sm"
                     @change="switchTenant"
                 >
-                    <option v-for="t in saddle.tenants" :key="t.key" :value="t.key">{{ t.label }}</option>
+                    <option v-for="tenant in saddle.tenants" :key="tenant.key" :value="tenant.key">{{ tenant.label }}</option>
                 </select>
             </div>
             <a
                 v-if="saddle.canRegisterTenant"
                 :href="`/${saddle.path.split('/')[0]}/register`"
                 class="block border-b border-line px-3 py-2 text-center text-xs text-accent hover:underline"
-            >＋ New workspace</a>
+            >＋ {{ t('tenancy.new') }}</a>
             <nav class="flex-1 p-3">
                 <div v-for="(group, gi) in saddle.nav" :key="gi" class="mb-4">
                     <p v-if="group.group" class="px-2 pb-1 text-[0.65rem] font-medium uppercase tracking-wide text-ink-3">{{ group.group }}</p>

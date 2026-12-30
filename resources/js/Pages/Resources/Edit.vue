@@ -56,10 +56,10 @@ function save() {
 </script>
 
 <template>
-    <Head :title="'Edit ' + record.title" />
+    <Head :title="t('actions.edit_record', { title: record.title })" />
 
     <PanelLayout>
-        <h1 class="text-2xl font-semibold tracking-tight">Edit {{ record.title }}</h1>
+        <h1 class="text-2xl font-semibold tracking-tight">{{ t('actions.edit_record', { title: record.title }) }}</h1>
         <form class="mt-6 max-w-2xl" @submit.prevent="save">
             <FormRenderer :fields="fields" :form="form" />
             <div class="mt-6 flex gap-3">

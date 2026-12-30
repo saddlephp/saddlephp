@@ -1,5 +1,8 @@
 <script setup>
 import { computed, inject, onUnmounted, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 const props = defineProps({ field: Object });
 const model = defineModel();
@@ -52,13 +55,13 @@ function clear() {
             class="flex items-center justify-between rounded-lg border border-line-2 bg-bg px-3 py-2 text-sm"
         >
             <span>{{ selectedLabel }}</span>
-            <button type="button" class="text-ink-3 hover:text-ink" aria-label="Clear selection" @click="clear">&times;</button>
+            <button type="button" class="text-ink-3 hover:text-ink" :aria-label="t('fields.clear')" @click="clear">&times;</button>
         </div>
         <input
             v-else
             v-model="search"
             type="text"
-            :placeholder="field.placeholder ?? 'Search…'"
+            :placeholder="field.placeholder ?? t('index.search')"
             class="w-full rounded-lg border border-line-2 bg-bg px-3 py-2 text-sm"
             @focus="fetchOptions(search)"
         />
@@ -69,7 +72,7 @@ function clear() {
             <li v-for="option in results" :key="option.value">
                 <button type="button" class="w-full px-3 py-1.5 text-left hover:bg-surface" @click="select(option)">{{ option.label }}</button>
             </li>
-            <li v-if="!results.length" class="px-3 py-1.5 text-ink-3">No matches</li>
+            <li v-if="!results.length" class="px-3 py-1.5 text-ink-3">{{ t('fields.no_matches') }}</li>
         </ul>
     </div>
 </template>

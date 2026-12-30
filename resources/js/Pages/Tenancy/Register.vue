@@ -18,10 +18,10 @@ function submit() {
 </script>
 
 <template>
-    <Head title="New workspace" />
+    <Head :title="t('tenancy.new')" />
 
     <PanelLayout>
-        <h1 class="text-2xl font-semibold tracking-tight">New workspace</h1>
+        <h1 class="text-2xl font-semibold tracking-tight">{{ t('tenancy.new') }}</h1>
         <form class="mt-6 max-w-lg" @submit.prevent="submit">
             <FormRenderer :fields="fields" :form="form" />
             <button

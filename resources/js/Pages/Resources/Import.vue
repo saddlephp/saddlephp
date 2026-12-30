@@ -20,7 +20,7 @@ function submit() {
 
     <PanelLayout>
         <h1 class="text-2xl font-semibold tracking-tight">{{ t('actions.import') }} {{ resource.label }}</h1>
-        <p class="mt-1 text-sm text-ink-2">CSV headers must match field names: {{ fields.join(', ') }}.</p>
+        <p class="mt-1 text-sm text-ink-2">{{ t('import.hint', { fields: fields.join(', ') }) }}</p>
         <form class="mt-6 max-w-lg" @submit.prevent="submit">
             <input type="file" accept=".csv,text/csv" @input="form.file = $event.target.files[0]" />
             <p v-if="form.errors.file" class="mt-1 text-xs text-accent">{{ form.errors.file }}</p>

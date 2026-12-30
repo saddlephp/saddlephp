@@ -8,6 +8,7 @@ return [
         'create' => 'Nouveau {resource}',
         'back' => 'Retour',
         'edit' => 'Modifier',
+        'edit_record' => 'Modifier {title}',
         'export' => 'Exporter',
         'import' => 'Importer',
     ],
@@ -31,11 +32,55 @@ return [
         'delete' => 'Supprimer {title} ?',
         'force_delete' => 'Supprimer définitivement {title} ?',
         'default' => 'Êtes-vous sûr ?',
+        'irreversible' => 'Cette action est irréversible.',
+        'label' => 'Confirmer',
     ],
     'notifications' => [
         'title' => 'Notifications',
         'mark_all' => 'Tout marquer comme lu',
         'empty' => 'Tout est calme.',
+    ],
+    'pagination' => [
+        'previous' => 'Page précédente',
+        'next' => 'Page suivante',
+    ],
+    'filters' => [
+        'all' => 'Tous',
+    ],
+    'bulk' => [
+        'selected' => '{count} sélectionnés',
+        'select_all' => 'Tout sélectionner',
+        'select_row' => 'Sélectionner {title}',
+        'clear' => 'Effacer',
+    ],
+    'fields' => [
+        'clear' => 'Effacer',
+        'no_matches' => 'Aucun résultat',
+        'picked' => 'Sélectionné : {name}',
+    ],
+    'markdown' => [
+        'bold' => 'Gras',
+        'italic' => 'Italique',
+        'link' => 'Lien',
+        'list' => 'Liste à puces',
+    ],
+    'import' => [
+        'hint' => 'Les en-têtes CSV doivent correspondre aux noms des champs : {fields}.',
+    ],
+    'theme' => [
+        'light' => 'Clair',
+        'dark' => 'Sombre',
+        'system' => 'Système',
+    ],
+    'tenancy' => [
+        'new' => 'Nouvel espace de travail',
+        'switch' => 'Changer d\'espace de travail',
+    ],
+    'dialog' => [
+        'close' => 'Fermer',
+    ],
+    'errors' => [
+        'load' => 'Le chargement a échoué. Veuillez réessayer.',
     ],
 
     // Backend keys (rendered by Laravel __()) use :colon interpolation.
