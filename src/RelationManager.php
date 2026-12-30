@@ -75,7 +75,7 @@ abstract class RelationManager
     }
 
     /** @return class-string<\SaddlePHP\Resource>|null */
-    private static function resourceFor(Model $related): ?string
+    protected static function resourceFor(Model $related): ?string
     {
         return app(Saddle::class)->resourceForModel($related::class);
     }
