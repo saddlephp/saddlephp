@@ -70,6 +70,8 @@ Select::make('breed')->options([
 
 You may also pass a backed enum class-string instead of an array. Submitted values are validated against the declared options, so undeclared values are rejected.
 
+Use `optionMap([0 => 'Pending', 1 => 'Done'])` to preserve sequential numeric keys. With `options(['Pending', 'Done'])`, the strings themselves are submitted as values.
+
 ### Toggle
 
 A boolean on/off switch. Defaults to `false`. Toggles cannot be `required()` (calling it is a no-op by design) because an unchecked toggle is a valid `false` submission, not a missing value.

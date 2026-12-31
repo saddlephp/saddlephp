@@ -31,9 +31,19 @@ class Select extends Field
             return $this;
         }
 
-        $this->options = array_is_list($options)
-            ? collect($options)->map(fn ($option) => ['value' => $option, 'label' => (string) $option])->values()->all()
-            : collect($options)->map(fn ($label, $key) => ['value' => $key, 'label' => $label])->values()->all();
+        if (! array_is_list($options)) {
+            return $this->optionMap($options);
+        }
+
+        $this->options = collect($options)->map(fn ($option) => ['value' => $option, 'label' => (string) $option])->values()->all();
+
+        return $this;
+    }
+
+    /** @param array<array-key, string> $options */
+    public function optionMap(array $options): static
+    {
+        $this->options = collect($options)->map(fn ($label, $key) => ['value' => $key, 'label' => $label])->values()->all();
 
         return $this;
     }

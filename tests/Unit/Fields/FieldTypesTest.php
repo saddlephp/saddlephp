@@ -97,3 +97,15 @@ it('distinguishes numeric-looking codes on the detail page', function () {
     expect($field->toDisplay(new Horse(['breed' => '1']))['display'])->toBe('Second')
         ->and($field->toDisplay(new Horse(['breed' => '01']))['display'])->toBe('First');
 });
+
+it('supports explicit zero-based option keys without changing list semantics', function () {
+    $options = [0 => 'Pending', 1 => 'Done'];
+    $field = Select::make('status')->optionMap($options);
+
+    expect($field->toArray()['options'])->toBe([
+        ['value' => 0, 'label' => 'Pending'],
+        ['value' => 1, 'label' => 'Done'],
+    ])->and(Select::make('status')->options($options)->toArray()['options'][0]['value'])->toBe('Pending')
+        ->and(validator(['status' => '0'], ['status' => $field->getRules()])->passes())->toBeTrue()
+        ->and(validator(['status' => 'Pending'], ['status' => $field->getRules()])->fails())->toBeTrue();
+});
