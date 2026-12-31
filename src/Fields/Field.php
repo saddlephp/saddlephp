@@ -185,7 +185,7 @@ abstract class Field
             'required' => $this->required,
             'placeholder' => $this->placeholder,
             'helper' => $this->helper,
-            'value' => $record ? $this->resolve($record) : $this->default,
+            'value' => $record ? $this->resolve($record) : value($this->default),
         ], $this->meta(), $this->span === null ? [] : ['span' => $this->span]);
     }
 

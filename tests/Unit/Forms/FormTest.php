@@ -40,3 +40,18 @@ it('serializes fields for the frontend, resolving record values on edit', functi
         ->and($payload[0]['name'])->toBe('name')
         ->and($payload[0]['value'])->toBe('Cisco');
 });
+
+it('evaluates deferred defaults only for visible create inputs', function () {
+    $calls = 0;
+    $form = Form::make()->schema([
+        Text::make('name')->default(function () use (&$calls) {
+            return 'New '.(++$calls);
+        }),
+        Text::make('notes')->default(fn () => throw new LogicException)->canSee(fn () => false),
+    ]);
+
+    expect($form->toArray(new Horse(['name' => 'Cisco']))[0]['value'])->toBe('Cisco')
+        ->and($calls)->toBe(0)
+        ->and($form->toArray()[0]['value'])->toBe('New 1')
+        ->and($form->toArray()[0]['value'])->toBe('New 2');
+});

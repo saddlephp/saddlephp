@@ -1,5 +1,7 @@
 Fields live inside `form()` and define what the create and edit forms render. Every field is constructed with a static `make(string $name)` call, then chained with modifiers.
 
+Use a closure for defaults that should be computed when the create form opens, such as `Date::make('arrival')->default(fn () => today()->toDateString())`. Hidden fields and edit forms skip the closure.
+
 ### Text
 
 A single-line text input.
