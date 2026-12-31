@@ -27,11 +27,7 @@ class ResourceExportController extends Controller
         // full dump that pinned a worker until it timed out.
         $maxRows = (int) config('saddle.export.max_rows', 50000);
 
-        if ($maxRows > 0) {
-            $query->limit($maxRows);
-        }
-
-        return response()->streamDownload(function () use ($query, $columns, $headers) {
+        return response()->streamDownload(function () use ($query, $columns, $headers, $maxRows) {
             $out = fopen('php://output', 'w');
 
             // Excel on Windows reads a BOM-less file as ANSI and mojibakes every
@@ -49,11 +45,20 @@ class ResourceExportController extends Controller
             // each relation column lazy-loaded once per row. lazy() pages
             // through get(), which does eager load, and keeps the user's chosen
             // sort (unlike lazyById, which would override it).
-            foreach ($query->lazy(1000) as $record) {
+            // Older Laravel releases replace a query limit when paging in lazy().
+            // Limit the stream itself, including when the cap falls within a batch.
+            $records = $query->lazy($maxRows > 0 ? min(1000, $maxRows) : 1000);
+
+            foreach ($maxRows > 0 ? $records->take($maxRows) : $records as $record) {
                 /** @var Model $record */
                 fputcsv(
                     $out,
-                    array_map(fn ($column) => Csv::neutralize($column->resolve($record)), $columns),
+                    array_map(function ($column) use ($record) {
+                        $value = Csv::neutralize($column->resolveForExport($record));
+
+                        // fputcsv would turn false into the same empty cell as null.
+                        return is_bool($value) ? (int) $value : $value;
+                    }, $columns),
                     escape: '',
                 );
             }

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use SaddlePHP\Fields\Date;
+use SaddlePHP\Fields\DateTime;
 use SaddlePHP\Fields\Number;
 use Workbench\App\Models\Horse;
 
@@ -32,4 +33,15 @@ it('date validates as a date and resolves casts to Y-m-d', function () {
 
     $horse = Horse::factory()->create(['foaled_on' => '2019-05-01']);
     expect($field->resolve($horse))->toBe('2019-05-01');
+});
+
+it('customizes date labels without changing browser input values', function () {
+    $horse = Horse::factory()->create(['foaled_on' => '2020-02-29', 'last_vet_visit' => '2026-04-10 14:30:00']);
+    $date = Date::make('foaled_on')->displayFormat('d/m/Y');
+    $visit = DateTime::make('last_vet_visit')->displayFormat('Y-m-d H:i');
+
+    expect($date->toDisplay($horse)['display'])->toBe('29/02/2020')
+        ->and($date->resolve($horse))->toBe('2020-02-29')
+        ->and($visit->toDisplay($horse)['display'])->toBe('2026-04-10 14:30')
+        ->and($visit->resolve($horse))->toBe('2026-04-10T14:30');
 });

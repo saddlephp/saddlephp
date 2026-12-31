@@ -61,6 +61,30 @@ trait InteractsWithSaddle
         Assert::assertContains($name, $names, "Resource [{$resource}] has no column [{$name}].");
     }
 
+    /** @param class-string<\SaddlePHP\Resource> $resource */
+    protected function assertResourceMissingColumn(string $resource, string $name): void
+    {
+        $names = array_column($this->saddleTable($resource), 'name');
+
+        Assert::assertNotContains($name, $names, "Resource [{$resource}] unexpectedly has column [{$name}].");
+    }
+
+    /** @param class-string<\SaddlePHP\Resource> $resource */
+    protected function assertResourceHasFilter(string $resource, string $name): void
+    {
+        $names = array_column($resource::makeTable()->filtersToInertia(), 'name');
+
+        Assert::assertContains($name, $names, "Resource [{$resource}] has no filter [{$name}].");
+    }
+
+    /** @param class-string<\SaddlePHP\Resource> $resource */
+    protected function assertResourceMissingFilter(string $resource, string $name): void
+    {
+        $names = array_column($resource::makeTable()->filtersToInertia(), 'name');
+
+        Assert::assertNotContains($name, $names, "Resource [{$resource}] unexpectedly has filter [{$name}].");
+    }
+
     /**
      * @param  array<int, array<string, mixed>>  $nodes
      * @return array<string, mixed>|null

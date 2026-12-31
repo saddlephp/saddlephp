@@ -53,3 +53,13 @@ class DenyImportCreatePolicy
         return false;
     }
 }
+
+it('allows blank lines after the last permitted record', function () {
+    config(['saddle.import.max_rows' => 1]);
+    $this->actingAsUser();
+    $file = UploadedFile::fake()->createWithContent('horses.csv', "name,breed\nCisco,quarter\n\n\n");
+
+    $this->post('/admin/resources/horses/import', ['file' => $file])->assertRedirect('/admin/resources/horses');
+
+    expect(Horse::pluck('name')->all())->toBe(['Cisco']);
+});

@@ -30,6 +30,8 @@ SelectFilter::make('status')->options([
 ]),
 ```
 
+Use a backed enum with `SelectFilter::make('breed')->options(Breed::class)`. Each case name becomes the label and its backing value is used in the query string, just like the matching select field.
+
 On application, the filter adds a `WHERE column = value` clause to the query.
 
 ### BooleanFilter
@@ -38,6 +40,14 @@ A Yes/No dropdown over a boolean column. Accepts `'1'` (truthy) and `'0'` (falsy
 
 ```php
 BooleanFilter::make('is_saddled'),
+```
+
+### NullFilter
+
+Use `NullFilter` to find records with an unassigned relationship or a missing date. Yes selects SQL `NULL`, No selects all non-null values including zero, and clearing the dropdown includes both.
+
+```php
+NullFilter::make('rider_id')->label('Unassigned'),
 ```
 
 ### Query string shape
@@ -53,3 +63,7 @@ Multiple filters can be active at the same time. Each one is applied as an addit
 ### Combining with search
 
 Filters and full-text search work together. When both are active, the query applies search conditions first (as an `orWhere` group across searchable columns) and then adds each active filter on top.
+
+### Visibility
+
+Attach `->canSee(fn ($request) => $request->user()->is_admin)` to any filter to restrict who can use it. A hidden filter and its options are omitted from the panel. Its query parameter is ignored on both the index and CSV downloads.

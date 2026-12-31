@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use SaddlePHP\Tests\Fixtures\Breed;
 use Workbench\App\Models\Horse;
 use Workbench\App\Saddle\HorseResource;
 
@@ -29,4 +30,20 @@ it('allows all abilities when the model has no policy', function () {
 
 it('eager loads the declared relations on the base query', function () {
     expect(HorseResource::query(request())->getEagerLoads())->toHaveKey('rider');
+});
+
+it('falls back to the record key for missing titles while preserving zero', function () {
+    $horse = Horse::factory()->create();
+    $horse->name = '  ';
+    expect(HorseResource::recordTitle($horse))->toBe((string) $horse->id);
+    $horse->name = '0';
+    expect(HorseResource::recordTitle($horse))->toBe('0');
+});
+
+it('resolves an enum as a resource title', function () {
+    $horse = new Horse;
+    $horse->mergeCasts(['name' => Breed::class]);
+    $horse->name = Breed::Quarter;
+
+    expect(HorseResource::recordTitle($horse))->toBe('quarter');
 });

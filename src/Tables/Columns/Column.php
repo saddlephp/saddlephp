@@ -22,6 +22,23 @@ abstract class Column
 
     protected ?Closure $canSee = null;
 
+    protected ?Closure $exportUsing = null;
+
+    /** Override the CSV value without changing panel cells. */
+    public function exportUsing(Closure $callback): static
+    {
+        $this->exportUsing = $callback;
+
+        return $this;
+    }
+
+    public function resolveForExport(Model $record): mixed
+    {
+        return $this->exportUsing === null
+            ? $this->resolve($record)
+            : ($this->exportUsing)(data_get($record, $this->name), $record);
+    }
+
     /** @var (Closure(mixed, Model): mixed)|null */
     protected ?Closure $formatUsing = null;
 

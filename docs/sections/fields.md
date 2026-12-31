@@ -1,5 +1,7 @@
 Fields live inside `form()` and define what the create and edit forms render. Every field is constructed with a static `make(string $name)` call, then chained with modifiers.
 
+Use a closure for defaults that should be computed when the create form opens, such as `Date::make('arrival')->default(fn () => today()->toDateString())`. Hidden fields and edit forms skip the closure.
+
 ### Text
 
 A single-line text input.
@@ -70,6 +72,8 @@ Select::make('breed')->options([
 
 You may also pass a backed enum class-string instead of an array. Submitted values are validated against the declared options, so undeclared values are rejected.
 
+Use `optionMap([0 => 'Pending', 1 => 'Done'])` to preserve sequential numeric keys. With `options(['Pending', 'Done'])`, the strings themselves are submitted as values.
+
 ### Toggle
 
 A boolean on/off switch. Defaults to `false`. Toggles cannot be `required()` (calling it is a no-op by design) because an unchecked toggle is a valid `false` submission, not a missing value.
@@ -111,6 +115,8 @@ A date-and-time input (`datetime-local`). On save the value is passed directly t
 ```php
 DateTime::make('last_vet_visit'),
 ```
+
+Use `displayFormat('d/m/Y')` on a `Date` field or `displayFormat('d/m/Y H:i')` on a `DateTime` field to customize the read-only view. This uses PHP date formats on cast attributes and leaves the edit input unchanged.
 
 ### Markdown
 

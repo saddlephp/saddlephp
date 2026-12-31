@@ -27,6 +27,7 @@ class Form
     public function schema(array $fields): static
     {
         $this->schema = $fields;
+        $this->prepared = false;
 
         return $this;
     }
@@ -93,6 +94,7 @@ class Form
     public function model(Model $model): static
     {
         $this->model = $model;
+        $this->prepared = false;
 
         return $this;
     }

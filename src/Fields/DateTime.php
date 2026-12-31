@@ -10,6 +10,15 @@ class DateTime extends Field
 {
     protected string $component = 'datetime-field';
 
+    protected string $displayFormat = 'M j, Y g:i A';
+
+    public function displayFormat(string $format): static
+    {
+        $this->displayFormat = $format;
+
+        return $this;
+    }
+
     protected function typeRules(): array
     {
         return ['date'];
@@ -34,6 +43,6 @@ class DateTime extends Field
             return null;
         }
 
-        return $value instanceof \DateTimeInterface ? $value->format('M j, Y g:i A') : (string) $value;
+        return $value instanceof \DateTimeInterface ? $value->format($this->displayFormat) : (string) $value;
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use SaddlePHP\Tables\Filters\BooleanFilter;
 use SaddlePHP\Tables\Filters\SelectFilter;
 use SaddlePHP\Tables\Table;
+use SaddlePHP\Tests\Fixtures\Breed;
 use Workbench\App\Models\Horse;
 
 it('serializes select filter definitions', function () {
@@ -78,3 +79,17 @@ it('exposes filters on the table', function () {
         ->and($table->filtersToInertia()[0]['type'])->toBe('select')
         ->and(Table::make()->filtersToInertia())->toBe([]);
 });
+
+it('accepts backed enum options with the same labels as a select field', function () {
+    $filter = SelectFilter::make('breed')->options(Breed::class);
+
+    expect($filter->toArray()['options'])->toBe([
+        ['value' => 'quarter', 'label' => 'Quarter'],
+        ['value' => 'mustang', 'label' => 'Mustang'],
+    ])->and($filter->accepts('quarter'))->toBeTrue()
+        ->and($filter->accepts('Quarter'))->toBeFalse();
+});
+
+it('rejects non-enum filter option sources', function () {
+    SelectFilter::make('breed')->options(Horse::class);
+})->throws(InvalidArgumentException::class);

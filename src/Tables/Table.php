@@ -13,6 +13,44 @@ class Table
     /** @var array<int, Column> */
     protected array $columns = [];
 
+    /** @var array{string, string}|null */
+    protected ?array $defaultSort = null;
+
+    public function defaultSort(string $column, string $direction = 'asc'): static
+    {
+        if (! in_array($direction, ['asc', 'desc'], true)) {
+            throw new \InvalidArgumentException('Default sort direction must be asc or desc.');
+        }
+
+        $this->defaultSort = [$column, $direction];
+
+        return $this;
+    }
+
+    /** @return array{string, string}|null */
+    public function getDefaultSort(): ?array
+    {
+        return $this->defaultSort;
+    }
+
+    protected ?int $perPage = null;
+
+    public function perPage(int $rows): static
+    {
+        if ($rows < 1) {
+            throw new \InvalidArgumentException('Table page size must be positive.');
+        }
+
+        $this->perPage = $rows;
+
+        return $this;
+    }
+
+    public function getPerPage(): int
+    {
+        return $this->perPage ?? max(1, (int) config('saddle.per_page', 25));
+    }
+
     public static function make(): self
     {
         return new self;
@@ -110,12 +148,17 @@ class Table
     /** @return array<int, Filter> */
     public function getFilters(): array
     {
-        return $this->filters;
+        $request = request();
+
+        return array_values(array_filter(
+            $this->filters,
+            fn (Filter $filter) => $filter->visibleTo($request),
+        ));
     }
 
     /** @return array<int, array<string, mixed>> */
     public function filtersToInertia(): array
     {
-        return collect($this->filters)->map->toArray()->values()->all();
+        return collect($this->getFilters())->map->toArray()->values()->all();
     }
 }

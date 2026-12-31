@@ -92,16 +92,14 @@ class ResourceImportController extends Controller
                 $rows = 0;
 
                 while (($row = fgetcsv($handle, escape: '')) !== false) {
-                    abort_if(++$rows > $maxRows, 422, "Import files are limited to {$maxRows} rows.");
-
                     // fgetcsv yields [null] for a blank line, which every file
                     // with a trailing newline has. Counting that as a skipped
                     // row made a clean import report "skipped: 1".
                     if ($row === [null]) {
-                        $rows--;
-
                         continue;
                     }
+
+                    abort_if(++$rows > $maxRows, 422, "Import files are limited to {$maxRows} rows.");
 
                     $assoc = [];
 

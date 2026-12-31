@@ -24,6 +24,9 @@ it('exposes the horse panel', function () {
 | `assertResourceHasField(string $resource, string $name)` | The resource's form contains the field (searched through sections, grids, and tabs). |
 | `assertResourceMissingField(string $resource, string $name)` | The inverse, for negative tests. |
 | `assertResourceHasColumn(string $resource, string $name)` | The resource's table contains the column. |
+| `assertResourceMissingColumn(string $resource, string $name)` | The column is absent or hidden. |
+| `assertResourceHasFilter(string $resource, string $name)` | The table declares a visible filter. Automatically injected filters are excluded. |
+| `assertResourceMissingFilter(string $resource, string $name)` | The declared filter is absent or hidden. |
 | `saddleForm(string $resource): array` | The serialized form schema, for custom assertions. |
 | `saddleTable(string $resource): array` | The serialized column list, for custom assertions. |
 

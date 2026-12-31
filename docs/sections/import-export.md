@@ -15,6 +15,16 @@ public static function table(Table $table): Table
 }
 ```
 
+### Separate export formatting
+
+Columns normally export the same text as the panel. Use `exportUsing()` to return a machine-readable value instead. The callback receives the original attribute and the model, bypassing column formatting. The CSV writer still escapes the result.
+
+```php
+TextColumn::make('age')
+    ->formatUsing(fn ($age) => $age === null ? 'Unknown' : "$age years")
+    ->exportUsing(fn ($age) => $age),
+```
+
 ### Import
 
 The **Import** button opens an upload page. Upload a CSV whose **header names match your field names** (case-insensitive); each data row is validated against the resource's form rules and, on success, created like a normal store (tenant-stamped when the resource is tenant-scoped). Rows that fail validation are skipped, and the result flash reports how many were created and skipped. Import is gated by the `create` ability.

@@ -21,7 +21,7 @@ class ResourceIndexController extends Controller
         $state = $this->applyTableQuery($query, $table, $request);
 
         $rows = $query
-            ->paginate((int) config('saddle.per_page', 25))
+            ->paginate($table->getPerPage())
             ->withQueryString()
             ->through(function (Model $record) use ($resource, $table) {
                 $trashed = $resource::usesSoftDeletes() && $record->trashed();

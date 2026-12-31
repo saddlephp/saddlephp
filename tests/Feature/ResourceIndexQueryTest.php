@@ -59,3 +59,13 @@ it('matches a percent sign in a search term literally', function () {
             ->where('rows.data.0.cells.name', '50% Off')
         );
 });
+
+it('breaks ties by key across sorted pages', function () {
+    config(['saddle.per_page' => 1]);
+    $first = Horse::factory()->create(['name' => 'Zorro']);
+    $last = Horse::factory()->create(['name' => 'Zorro']);
+
+    $url = '/admin/resources/horses?sort=name&direction=desc';
+    $this->get($url)->assertInertia(fn (Assert $page) => $page->where('rows.data.0.id', $last->id));
+    $this->get($url.'&page=2')->assertInertia(fn (Assert $page) => $page->where('rows.data.0.id', $first->id));
+});

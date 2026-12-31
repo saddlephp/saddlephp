@@ -18,3 +18,8 @@ it('leaves safe scalar values untouched', function () {
         ->and(Csv::neutralize(42))->toBe(42)
         ->and(Csv::neutralize(null))->toBeNull();
 });
+
+it('leaves both booleans intact for callers that need typed values', function () {
+    expect(Csv::neutralize(true))->toBeTrue()
+        ->and(Csv::neutralize(false))->toBeFalse();
+});
