@@ -53,7 +53,7 @@ class ResourceExportController extends Controller
                 /** @var Model $record */
                 fputcsv(
                     $out,
-                    array_map(fn ($column) => Csv::neutralize($column->resolve($record)), $columns),
+                    array_map(fn ($column) => Csv::neutralize($column->resolveForExport($record)), $columns),
                     escape: '',
                 );
             }
