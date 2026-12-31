@@ -80,3 +80,13 @@ it('toggle ignores required to keep serialization and rules consistent', functio
     expect($field->toArray()['required'])->toBeFalse()
         ->and($field->getRules())->toBe(['nullable', 'boolean']);
 });
+
+it('resolves an enum cast to its backing value and displays the matching label', function () {
+    $horse = new Horse;
+    $horse->mergeCasts(['breed' => Breed::class]);
+    $horse->breed = Breed::Quarter;
+    $field = Select::make('breed')->options(Breed::class);
+
+    expect($field->toArray($horse)['value'])->toBe('quarter')
+        ->and($field->toDisplay($horse)['display'])->toBe('Quarter');
+});

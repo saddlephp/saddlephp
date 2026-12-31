@@ -38,6 +38,13 @@ class Select extends Field
         return $this;
     }
 
+    public function resolve(Model $record): mixed
+    {
+        $value = parent::resolve($record);
+
+        return $value instanceof \BackedEnum ? $value->value : $value;
+    }
+
     protected function typeRules(): array
     {
         return [Rule::in(array_column($this->options, 'value'))];
