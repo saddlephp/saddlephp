@@ -18,3 +18,9 @@ it('leaves safe scalar values untouched', function () {
         ->and(Csv::neutralize(42))->toBe(42)
         ->and(Csv::neutralize(null))->toBeNull();
 });
+
+it('preserves the distinction between false and missing values', function () {
+    expect(Csv::neutralize(true))->toBe(1)
+        ->and(Csv::neutralize(false))->toBe(0)
+        ->and(Csv::neutralize(null))->toBeNull();
+});

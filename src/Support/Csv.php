@@ -74,7 +74,12 @@ class Csv
      */
     private static function stringify(mixed $value): mixed
     {
-        if ($value === null || is_bool($value) || is_int($value) || is_float($value) || is_string($value)) {
+        // fputcsv writes false as an empty field, indistinguishable from null.
+        if (is_bool($value)) {
+            return (int) $value;
+        }
+
+        if ($value === null || is_int($value) || is_float($value) || is_string($value)) {
             return $value;
         }
 
