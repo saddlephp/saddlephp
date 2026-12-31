@@ -33,6 +33,24 @@ class Table
         return $this->defaultSort;
     }
 
+    protected ?int $perPage = null;
+
+    public function perPage(int $rows): static
+    {
+        if ($rows < 1) {
+            throw new \InvalidArgumentException('Table page size must be positive.');
+        }
+
+        $this->perPage = $rows;
+
+        return $this;
+    }
+
+    public function getPerPage(): int
+    {
+        return $this->perPage ?? max(1, (int) config('saddle.per_page', 25));
+    }
+
     public static function make(): self
     {
         return new self;

@@ -124,3 +124,7 @@ The panel applies a `LIKE %search%` query across all columns marked `searchable(
 ### Sort behavior
 
 Clicking a sortable column header toggles between ascending and descending order. The active sort and direction are reflected in the `sort` and `direction` query string parameters. Use `$table->defaultSort('name')` for alphabetical order on the index and in CSV downloads, or `$table->defaultSort('created_at', 'desc')` for newest first. A valid request sort takes precedence. If the default is missing, hidden or lacks `sortable()`, records fall back to descending primary key order. Ties are resolved by the primary key in the same direction.
+
+### Page size
+
+Use `$table->perPage(10)` in a resource or relation manager for a smaller page. Other tables inherit `saddle.per_page`. The page size does not limit CSV downloads.

@@ -209,7 +209,7 @@ abstract class Controller
 
         $rows = $relation
             ->with($this->relationColumnRoots($table, $relation->getRelated()))
-            ->paginate((int) config('saddle.per_page', 25), page: $page)
+            ->paginate($table->getPerPage(), page: $page)
             ->through(fn (Model $record) => [
                 'id' => $record->getKey(),
                 'title' => $manager::recordTitle($record),
