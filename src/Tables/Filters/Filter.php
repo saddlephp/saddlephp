@@ -4,12 +4,28 @@ declare(strict_types=1);
 
 namespace SaddlePHP\Tables\Filters;
 
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 abstract class Filter
 {
     protected ?string $label = null;
+
+    protected ?Closure $canSee = null;
+
+    public function canSee(Closure $callback): static
+    {
+        $this->canSee = $callback;
+
+        return $this;
+    }
+
+    public function visibleTo(Request $request): bool
+    {
+        return $this->canSee === null || (bool) ($this->canSee)($request);
+    }
 
     /** The payload discriminator the panel switches on. Subclasses MUST set this. */
     protected string $type;

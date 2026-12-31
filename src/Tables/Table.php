@@ -130,12 +130,17 @@ class Table
     /** @return array<int, Filter> */
     public function getFilters(): array
     {
-        return $this->filters;
+        $request = request();
+
+        return array_values(array_filter(
+            $this->filters,
+            fn (Filter $filter) => $filter->visibleTo($request),
+        ));
     }
 
     /** @return array<int, array<string, mixed>> */
     public function filtersToInertia(): array
     {
-        return collect($this->filters)->map->toArray()->values()->all();
+        return collect($this->getFilters())->map->toArray()->values()->all();
     }
 }

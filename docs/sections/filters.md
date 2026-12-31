@@ -63,3 +63,7 @@ Multiple filters can be active at the same time. Each one is applied as an addit
 ### Combining with search
 
 Filters and full-text search work together. When both are active, the query applies search conditions first (as an `orWhere` group across searchable columns) and then adds each active filter on top.
+
+### Visibility
+
+Attach `->canSee(fn ($request) => $request->user()->is_admin)` to any filter to restrict who can use it. A hidden filter and its options are omitted from the panel. Its query parameter is ignored on both the index and CSV downloads.
