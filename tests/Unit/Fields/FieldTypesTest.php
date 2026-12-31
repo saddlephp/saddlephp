@@ -90,3 +90,10 @@ it('resolves an enum cast to its backing value and displays the matching label',
     expect($field->toArray($horse)['value'])->toBe('quarter')
         ->and($field->toDisplay($horse)['display'])->toBe('Quarter');
 });
+
+it('distinguishes numeric-looking codes on the detail page', function () {
+    $field = Select::make('breed')->options(['01' => 'First', 1 => 'Second']);
+
+    expect($field->toDisplay(new Horse(['breed' => '1']))['display'])->toBe('Second')
+        ->and($field->toDisplay(new Horse(['breed' => '01']))['display'])->toBe('First');
+});

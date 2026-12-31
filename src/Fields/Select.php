@@ -67,6 +67,11 @@ class Select extends Field
             return null;
         }
 
-        return collect($this->options)->firstWhere('value', $value)['label'] ?? (string) $value;
+        // Leading zeroes can be significant in codes such as "01" and "1".
+        $option = collect($this->options)->first(
+            fn (array $option) => (string) $option['value'] === (string) $value,
+        );
+
+        return $option['label'] ?? (string) $value;
     }
 }
