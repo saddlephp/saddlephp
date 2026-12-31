@@ -77,6 +77,11 @@ abstract class Controller
 
         $query->orderBy($sort, $direction);
 
+        // Tied values need a stable order across index pages and CSV batches.
+        if ($sort !== $query->getModel()->getKeyName()) {
+            $query->orderBy($query->getModel()->getQualifiedKeyName(), $direction);
+        }
+
         return ['search' => $search, 'sort' => $sort, 'direction' => $direction, 'filter' => $activeFilters];
     }
 
