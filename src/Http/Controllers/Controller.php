@@ -67,9 +67,14 @@ abstract class Controller
 
         $requestedSort = (string) $request->query('sort', '');
 
-        if (in_array($requestedSort, $table->sortableColumns(), true)) {
+        $sortable = $table->sortableColumns();
+        $defaultSort = $table->getDefaultSort();
+
+        if (in_array($requestedSort, $sortable, true)) {
             $sort = $requestedSort;
             $direction = $request->query('direction') === 'desc' ? 'desc' : 'asc';
+        } elseif ($defaultSort !== null && in_array($defaultSort[0], $sortable, true)) {
+            [$sort, $direction] = $defaultSort;
         } else {
             $sort = $query->getModel()->getKeyName();
             $direction = 'desc';

@@ -13,6 +13,26 @@ class Table
     /** @var array<int, Column> */
     protected array $columns = [];
 
+    /** @var array{string, string}|null */
+    protected ?array $defaultSort = null;
+
+    public function defaultSort(string $column, string $direction = 'asc'): static
+    {
+        if (! in_array($direction, ['asc', 'desc'], true)) {
+            throw new \InvalidArgumentException('Default sort direction must be asc or desc.');
+        }
+
+        $this->defaultSort = [$column, $direction];
+
+        return $this;
+    }
+
+    /** @return array{string, string}|null */
+    public function getDefaultSort(): ?array
+    {
+        return $this->defaultSort;
+    }
+
     public static function make(): self
     {
         return new self;
