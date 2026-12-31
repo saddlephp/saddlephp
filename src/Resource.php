@@ -118,7 +118,13 @@ abstract class Resource
 
     public static function recordTitle(Model $record): string
     {
-        return (string) data_get($record, static::$title ?? $record->getKeyName());
+        $title = data_get($record, static::$title ?? $record->getKeyName());
+
+        if ($title instanceof \UnitEnum) {
+            $title = $title instanceof \BackedEnum ? $title->value : $title->name;
+        }
+
+        return trim((string) $title) === '' ? (string) $record->getKey() : (string) $title;
     }
 
     /** @return array<int, Action> */
