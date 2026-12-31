@@ -167,3 +167,18 @@ it('restores the sync component when searchable is toggled off', function () {
     expect($field->toArray()['component'])->toBe('select-field')
         ->and($field->toArray())->not->toHaveKey('async');
 });
+
+it('includes a saved selection beyond the static picker limit exactly once', function () {
+    $amos = Rider::factory()->create(['name' => 'Amos']);
+    $tex = Rider::factory()->create(['name' => 'Tex']);
+    $horse = Horse::factory()->create(['rider_id' => $tex->id]);
+
+    $field = BelongsTo::make('rider')->limit(1);
+    $field->bound(new Horse);
+
+    expect(array_column($field->toArray($horse)['options'], 'value'))->toBe([$amos->id, $tex->id])
+        ->and($field->toArray()['options'])->toHaveCount(1);
+
+    $horse->rider_id = $amos->id;
+    expect($field->toArray($horse)['options'])->toHaveCount(1);
+});

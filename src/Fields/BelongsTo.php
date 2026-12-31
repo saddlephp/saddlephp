@@ -87,6 +87,12 @@ class BelongsTo extends Field
         if ($this->searchable) {
             $payload['async'] = true;
             $payload['options'] = $record !== null ? $this->currentOption($record) : [];
+        } elseif ($record !== null && $payload['value'] !== null
+            && ! in_array((string) $payload['value'], array_map('strval', array_column($payload['options'], 'value')), true)
+            && $this->optionsVisible()) {
+            // The saved record may fall beyond the static picker's first page.
+            // Preserve its label without expanding the list of other choices.
+            array_push($payload['options'], ...$this->currentOption($record));
         }
 
         return $payload;
