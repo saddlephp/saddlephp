@@ -13,9 +13,17 @@ class SelectFilter extends Filter
     /** @var array<array-key, string> value => label */
     protected array $options = [];
 
-    /** @param array<array-key, string> $options */
-    public function options(array $options): static
+    /** @param array<array-key, string>|class-string<\BackedEnum> $options */
+    public function options(array|string $options): static
     {
+        if (is_string($options)) {
+            if (! is_subclass_of($options, \BackedEnum::class)) {
+                throw new \InvalidArgumentException('SelectFilter options expect an array or a backed enum class-string.');
+            }
+
+            $options = array_column($options::cases(), 'name', 'value');
+        }
+
         $this->options = $options;
 
         return $this;

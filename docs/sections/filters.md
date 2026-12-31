@@ -30,6 +30,8 @@ SelectFilter::make('status')->options([
 ]),
 ```
 
+Use a backed enum with `SelectFilter::make('breed')->options(Breed::class)`. Each case name becomes the label and its backing value is used in the query string, just like the matching select field.
+
 On application, the filter adds a `WHERE column = value` clause to the query.
 
 ### BooleanFilter

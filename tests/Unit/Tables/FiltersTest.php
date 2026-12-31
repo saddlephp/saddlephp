@@ -78,3 +78,17 @@ it('exposes filters on the table', function () {
         ->and($table->filtersToInertia()[0]['type'])->toBe('select')
         ->and(Table::make()->filtersToInertia())->toBe([]);
 });
+
+it('accepts backed enum options with the same labels as a select field', function () {
+    $filter = SelectFilter::make('breed')->options(\SaddlePHP\Tests\Fixtures\Breed::class);
+
+    expect($filter->toArray()['options'])->toBe([
+        ['value' => 'quarter', 'label' => 'Quarter'],
+        ['value' => 'mustang', 'label' => 'Mustang'],
+    ])->and($filter->accepts('quarter'))->toBeTrue()
+        ->and($filter->accepts('Quarter'))->toBeFalse();
+});
+
+it('rejects non-enum filter option sources', function () {
+    SelectFilter::make('breed')->options(Horse::class);
+})->throws(InvalidArgumentException::class);
