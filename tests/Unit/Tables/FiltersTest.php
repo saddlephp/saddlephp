@@ -5,6 +5,7 @@ declare(strict_types=1);
 use SaddlePHP\Tables\Filters\BooleanFilter;
 use SaddlePHP\Tables\Filters\SelectFilter;
 use SaddlePHP\Tables\Table;
+use SaddlePHP\Tests\Fixtures\Breed;
 use Workbench\App\Models\Horse;
 
 it('serializes select filter definitions', function () {
@@ -80,7 +81,7 @@ it('exposes filters on the table', function () {
 });
 
 it('accepts backed enum options with the same labels as a select field', function () {
-    $filter = SelectFilter::make('breed')->options(\SaddlePHP\Tests\Fixtures\Breed::class);
+    $filter = SelectFilter::make('breed')->options(Breed::class);
 
     expect($filter->toArray()['options'])->toBe([
         ['value' => 'quarter', 'label' => 'Quarter'],
