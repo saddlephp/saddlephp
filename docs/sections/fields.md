@@ -112,6 +112,8 @@ A date-and-time input (`datetime-local`). On save the value is passed directly t
 DateTime::make('last_vet_visit'),
 ```
 
+Use `displayFormat('d/m/Y')` on a `Date` field or `displayFormat('d/m/Y H:i')` on a `DateTime` field to customize the read-only view. This uses PHP date formats on cast attributes and leaves the edit input unchanged.
+
 ### Markdown
 
 A textarea with a formatting toolbar. The stored value is a plain string bounded to 65 535 characters (matches a MySQL `TEXT` column).
