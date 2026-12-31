@@ -61,3 +61,14 @@ class DenyExportViewAnyPolicy
         return false;
     }
 }
+
+it('caps the sorted export stream without counting the header', function () {
+    config(['saddle.export.max_rows' => 1]);
+    $this->actingAsUser();
+    Horse::factory()->create(['name' => 'Scout']);
+    Horse::factory()->create(['name' => 'Cisco']);
+
+    $csv = $this->get('/admin/resources/horses/export?sort=name')->streamedContent();
+
+    expect($csv)->toContain('Name', 'Cisco')->not->toContain('Scout');
+});
