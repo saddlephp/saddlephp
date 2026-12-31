@@ -53,7 +53,12 @@ class ResourceExportController extends Controller
                 /** @var Model $record */
                 fputcsv(
                     $out,
-                    array_map(fn ($column) => Csv::neutralize($column->resolveForExport($record)), $columns),
+                    array_map(function ($column) use ($record) {
+                        $value = Csv::neutralize($column->resolveForExport($record));
+
+                        // fputcsv would turn false into the same empty cell as null.
+                        return is_bool($value) ? (int) $value : $value;
+                    }, $columns),
                     escape: '',
                 );
             }

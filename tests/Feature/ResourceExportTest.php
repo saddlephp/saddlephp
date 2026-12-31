@@ -72,3 +72,12 @@ it('caps the sorted export stream without counting the header', function () {
 
     expect($csv)->toContain('Name', 'Cisco')->not->toContain('Scout');
 });
+
+it('writes zero for a false boolean instead of an empty cell', function () {
+    $this->actingAsUser();
+    Horse::factory()->create(['name' => 'Cisco', 'breed' => 'quarter', 'is_saddled' => false]);
+
+    $csv = $this->get('/admin/resources/horses/export')->streamedContent();
+
+    expect($csv)->toContain('Cisco,quarter,0,');
+});
