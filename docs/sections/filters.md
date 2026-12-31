@@ -42,6 +42,14 @@ A Yes/No dropdown over a boolean column. Accepts `'1'` (truthy) and `'0'` (falsy
 BooleanFilter::make('is_saddled'),
 ```
 
+### NullFilter
+
+Use `NullFilter` to find records with an unassigned relationship or a missing date. Yes selects SQL `NULL`, No selects all non-null values including zero, and clearing the dropdown includes both.
+
+```php
+NullFilter::make('rider_id')->label('Unassigned'),
+```
+
 ### Query string shape
 
 Active filters are read from `filter[name]=value` query string parameters. For example:
