@@ -77,6 +77,11 @@ class Select extends Field
             return null;
         }
 
+        // A boolean cast turns a stored 0 or 1 into false or true.
+        if (is_bool($value)) {
+            $value = (int) $value;
+        }
+
         // Leading zeroes can be significant in codes such as "01" and "1".
         $option = collect($this->options)->first(
             fn (array $option) => (string) $option['value'] === (string) $value,
