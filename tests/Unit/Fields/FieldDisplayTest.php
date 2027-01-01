@@ -22,6 +22,13 @@ it('falls back to the raw value for an unknown select option', function () {
     expect($node['display'])->toBe('palomino');
 });
 
+it('shows the option label for a boolean attribute', function (bool $saddled, string $label) {
+    $horse = new Horse(['is_saddled' => $saddled]);
+    $node = Select::make('is_saddled')->options([1 => 'Yes', 0 => 'No'])->toDisplay($horse);
+
+    expect($node['display'])->toBe($label);
+})->with([[true, 'Yes'], [false, 'No']]);
+
 it('shows a boolean type for a toggle', function () {
     $horse = new Horse(['is_saddled' => true]);
     $node = Toggle::make('is_saddled')->toDisplay($horse);
